@@ -72,6 +72,71 @@ async function register(req, res) {
     }
 }
 
+// Login an existing user
+async function login(req, res) {
+    try {
+        const { email, password } = req.body || {};
+
+        // Validate required fields
+        if (
+            typeof email !== 'string' ||
+            !email.trim() ||
+            typeof password !== 'string' ||
+            !password
+        ) {
+            return res.status(400).json({
+                message: 'Email and password are required'
+            });
+        }
+
+        // Validate email format and length
+        if (
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+            email.trim().length > 255
+        ) {
+            return res.status(400).json({
+                message: 'Invalid email address'
+            });
+        }
+
+        // Validate password length
+        if (
+            password.length < 8 ||
+            Buffer.byteLength(password, 'utf8') > 72
+        ) {
+            return res.status(400).json({
+                message: 'Invalid password length'
+            });
+        }
+
+        // Call the authentication service
+        const result = await authService.loginUser({
+            email,
+            password
+        });
+
+        return res.status(200).json({
+            message: 'Login successful',
+            user: result.user,
+            token: result.token
+        });
+
+    } catch (error) {
+        if (error.statusCode === 401 || error.statusCode === 403) {
+            return res.status(error.statusCode).json({
+                message: error.message
+            });
+        }
+
+        console.error('Login error:', error.message);
+
+        return res.status(500).json({
+            message: 'Internal server error'
+        });
+    }
+}
+
 module.exports = {
-    register
+    register,
+    login
 };
