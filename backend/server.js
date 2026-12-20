@@ -1,17 +1,24 @@
 const express = require('express');
 const pool = require('./db');
+const authRoutes = require('./modules/auth/auth.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Middleware
 app.use(express.json());
 
+// Authentication routes
+app.use('/api/auth', authRoutes);
+
+// Main API endpoint
 app.get('/', (req, res) => {
     res.json({
         message: 'EventMatch API is running successfully!'
     });
 });
 
+// Server and database health check
 app.get('/api/health', async (req, res) => {
     try {
         await pool.query('SELECT 1');
@@ -32,6 +39,7 @@ app.get('/api/health', async (req, res) => {
     }
 });
 
+// Start the server
 app.listen(PORT, () => {
     console.log(`EventMatch server running on port ${PORT}`);
 });
