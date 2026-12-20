@@ -1,7 +1,7 @@
-
 const express = require('express');
 const authController = require('./auth.controller');
 const { authenticate } = require('../../middleware/auth.middleware');
+const { authorize } = require('../../middleware/authorization.middleware');
 
 const router = express.Router();
 
@@ -18,5 +18,31 @@ router.get('/me', authenticate, (req, res) => {
         user: req.user
     });
 });
+
+// Test business owner authorization
+router.get(
+    '/business-only',
+    authenticate,
+    authorize('business_owner'),
+    (req, res) => {
+        return res.status(200).json({
+            message: 'Business owner access granted',
+            user: req.user
+        });
+    }
+);
+
+// Test administrator authorization
+router.get(
+    '/admin-only',
+    authenticate,
+    authorize('admin'),
+    (req, res) => {
+        return res.status(200).json({
+            message: 'Administrator access granted',
+            user: req.user
+        });
+    }
+);
 
 module.exports = router;
