@@ -1,9 +1,9 @@
-
 const express = require('express');
 const pool = require('./db');
 
 const authRoutes = require('./modules/auth/auth.routes');
 const businessRoutes = require('./modules/business/business.routes');
+const packageRoutes = require('./modules/packages/package.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -16,6 +16,9 @@ app.use('/api/auth', authRoutes);
 
 // Business routes
 app.use('/api/businesses', businessRoutes);
+
+// Package routes
+app.use('/api/packages', packageRoutes);
 
 // Main API endpoint
 app.get('/', (req, res) => {
