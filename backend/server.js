@@ -4,6 +4,8 @@ const pool = require('./db');
 const authRoutes = require('./modules/auth/auth.routes');
 const businessRoutes = require('./modules/business/business.routes');
 const packageRoutes = require('./modules/packages/package.routes');
+const searchRoutes = require('./modules/search/search.routes');
+const serviceAreaRoutes = require('./modules/serviceAreas/serviceArea.routes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,6 +21,12 @@ app.use('/api/businesses', businessRoutes);
 
 // Package routes
 app.use('/api/packages', packageRoutes);
+
+// Search and comparison routes
+app.use('/api/search', searchRoutes);
+
+// Service area routes
+app.use('/api/service-areas', serviceAreaRoutes);
 
 // Main API endpoint
 app.get('/', (req, res) => {
@@ -38,7 +46,10 @@ app.get('/api/health', async (req, res) => {
             database: 'connected'
         });
     } catch (error) {
-        console.error('Database connection failed:', error.message);
+        console.error(
+            'Database connection failed:',
+            error.message
+        );
 
         res.status(503).json({
             status: 'error',
@@ -50,5 +61,7 @@ app.get('/api/health', async (req, res) => {
 
 // Start the server
 app.listen(PORT, () => {
-    console.log(`EventMatch server running on port ${PORT}`);
+    console.log(
+        `EventMatch server running on port ${PORT}`
+    );
 });
